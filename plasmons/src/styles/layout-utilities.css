@@ -1,3 +1,13 @@
+.visually-hidden {
+  clip-path: inset(100%);
+  clip: rect(1px, 1px, 1px, 1px);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
 .stack {
 	display: flex;
 	flex-direction: column;
@@ -12,11 +22,15 @@
 	margin-block-start: var(--stack-space, var(--space-l));
 }
 
-/* https://every-layout.dev/layouts/sidebar/ */
+/* https://every-layout.dev/layouts/sidebar/
+ * wrap-reverse puts the content (last child) above the sidebar once they no
+ * longer fit side by side. With wrap-reverse the cross axis is flipped, so
+ * flex-end aligns both to the top. */
 .with-sidebar {
 	display: flex;
-	flex-wrap: wrap;
-	gap: var(--sidebar-gap, var(--space-l));
+	flex-wrap: wrap-reverse;
+	align-items: flex-end;
+	gap: var(--sidebar-gap, var(--space-s));
 }
 
 .with-sidebar > :first-child {

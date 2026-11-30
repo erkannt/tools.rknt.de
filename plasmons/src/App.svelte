@@ -11,8 +11,6 @@
 <svelte:window onhashchange={() => (hash = location.hash)} />
 
 <main class="stack">
-  <h1>Plasmon Curves</h1>
-
   {#if route.view === "explore"}
     <Explore />
   {:else if route.view === "create"}
@@ -24,6 +22,6 @@
 
 <style>
   main {
-    padding: var(--space-m);
+    padding: var(--space-2xs);
   }
 </style>

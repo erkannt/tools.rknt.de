@@ -5,7 +5,7 @@
   let { params = $bindable() }: { params: Params } = $props();
 </script>
 
-<section class="stack" aria-labelledby="layers-heading" style="--stack-space: var(--space-xs)">
+<section class="stack" aria-labelledby="layers-heading" style="--stack-space: var(--space-2xs)">
   <h2 id="layers-heading">Layers</h2>
 
   <fieldset>
@@ -73,6 +73,11 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-2xs);
+    font-size: var(--step--2);
+  }
+
+  legend {
+    font-size: var(--step--2);
   }
 
   input[type="range"] {
@@ -83,8 +88,10 @@
   fieldset {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
+    align-items: flex-start;
+
     gap: var(--space-2xs) var(--space-s);
+    padding-block: var(--space-2xs);
 
     > * {
       flex: 1 1 8rem;
@@ -92,6 +99,7 @@
 
     p {
       margin: 0;
+    font-size: var(--step--2);
     }
   }
 </style>

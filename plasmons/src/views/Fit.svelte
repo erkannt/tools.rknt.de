@@ -19,7 +19,7 @@
   const points = $derived(simulate(simulation));
 </script>
 
-<div class="with-sidebar" style="--sidebar-width: 30rem">
+<div class="with-sidebar" style="--sidebar-width: 24rem">
   <div class="stack" style="--stack-space: var(--space-m)">
     <ParamControls bind:params />
   </div>

@@ -60,5 +60,7 @@
   svg {
     inline-size: 100%;
     block-size: auto;
+    /* Keep the whole plot on screen in short, wide (landscape) viewports. */
+    max-block-size: 85svh;
   }
 </style>
