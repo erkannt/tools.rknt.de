@@ -23,11 +23,13 @@
 }
 
 /* https://every-layout.dev/layouts/sidebar/
- * wrap-reverse puts the content (last child) above the sidebar once they no
- * longer fit side by side. With wrap-reverse the cross axis is flipped, so
- * flex-end aligns both to the top. */
+ * row-reverse puts the sidebar (first child) on the right. wrap-reverse puts
+ * the content (last child) above the sidebar once they no longer fit side by
+ * side. With wrap-reverse the cross axis is flipped, so flex-end aligns both
+ * to the top. */
 .with-sidebar {
 	display: flex;
+	flex-direction: row-reverse;
 	flex-wrap: wrap-reverse;
 	align-items: flex-end;
 	gap: var(--sidebar-gap, var(--space-s));
