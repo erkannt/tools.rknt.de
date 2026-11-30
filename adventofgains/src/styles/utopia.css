@@ -1,0 +1,25 @@
+:root {
+    /* @link https://utopia.fyi/type/calculator?c=360,18,1.2,1920,24,1.25,5,2,&s=0.75|0.5|0.25,1.5|2|3|4|6,s-l&g=s,l,xl,12 */
+    --step--2: clamp(0.7813rem, 0.74rem + 0.1833vw, 0.96rem);
+    --step--1: clamp(0.9375rem, 0.8769rem + 0.2692vw, 1.2rem);
+    --step-0: clamp(1.125rem, 1.0385rem + 0.3846vw, 1.5rem);
+    --step-1: clamp(1.35rem, 1.2288rem + 0.5385vw, 1.875rem);
+    --step-2: clamp(1.62rem, 1.453rem + 0.7423vw, 2.3438rem);
+    --step-3: clamp(1.944rem, 1.7165rem + 1.011vw, 2.9297rem);
+    --step-4: clamp(2.3328rem, 2.026rem + 1.3634vw, 3.6621rem);
+    --step-5: clamp(2.7994rem, 2.389rem + 1.8239vw, 4.5776rem);
+
+    /* @link https://utopia.fyi/space/calculator?c=360,18,1.2,1920,24,1.25,5,2,&s=0.75|0.5|0.25,1.5|2|3|4|6,s-l|2xs-l&g=s,l,xl,12 */
+    --space-3xs: clamp(0.3125rem, 0.2981rem + 0.0641vw, 0.375rem);
+    --space-2xs: clamp(0.5625rem, 0.5192rem + 0.1923vw, 0.75rem);
+    --space-xs: clamp(0.875rem, 0.8173rem + 0.2564vw, 1.125rem);
+    --space-s: clamp(1.125rem, 1.0385rem + 0.3846vw, 1.5rem);
+    --space-m: clamp(1.6875rem, 1.5577rem + 0.5769vw, 2.25rem);
+    --space-l: clamp(2.25rem, 2.0769rem + 0.7692vw, 3rem);
+    --space-xl: clamp(3.375rem, 3.1154rem + 1.1538vw, 4.5rem);
+    --space-2xl: clamp(4.5rem, 4.1538rem + 1.5385vw, 6rem);
+    --space-3xl: clamp(6.75rem, 6.2308rem + 2.3077vw, 9rem);
+
+    /* Custom pairs */
+    --space-2xs-l: clamp(0.5625rem, 0rem + 2.5vw, 3rem);
+}
