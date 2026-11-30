@@ -22,6 +22,11 @@
 
 <style>
   main {
-    padding: var(--space-2xs);
+    padding: var(--space-2xs-l);
+    max-inline-size: 80rem;
+    margin-inline: auto;
+    /* Centre vertically when the content is shorter than the viewport. */
+    min-block-size: 100svh;
+    justify-content: center;
   }
 </style>
