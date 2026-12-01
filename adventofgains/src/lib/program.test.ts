@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   DAYS,
+  SCHEDULE,
   shape,
   topSet,
   peakMultiplier,
@@ -13,15 +14,15 @@ const PATTERNS: Pattern[] = ["frontRamp", "frontCliff", "pyramid", "backCliff", 
 const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
 
 describe("peakMultiplier", () => {
-  it("is 3× at or below max 5 and 2× at or above max 15", () => {
-    expect(peakMultiplier(1)).toBe(3);
-    expect(peakMultiplier(5)).toBe(3);
-    expect(peakMultiplier(15)).toBe(2);
-    expect(peakMultiplier(40)).toBe(2);
+  it("is 2× at or below max 5 and 1.5× at or above max 15", () => {
+    expect(peakMultiplier(1)).toBe(2);
+    expect(peakMultiplier(5)).toBe(2);
+    expect(peakMultiplier(15)).toBe(1.5);
+    expect(peakMultiplier(40)).toBe(1.5);
   });
 
   it("interpolates linearly in between", () => {
-    expect(peakMultiplier(10)).toBe(2.5);
+    expect(peakMultiplier(10)).toBe(1.75);
   });
 });
 
@@ -36,29 +37,53 @@ describe("topSet", () => {
     }
   });
 
-  it("peaks on the last session of block 4 at 2-3× max", () => {
-    expect(topSet(11, 5)).toBe(15);
-    expect(topSet(11, 10)).toBe(25);
-    expect(topSet(11, 20)).toBe(40);
+  const kinds = (kind: string) => sessions.filter((s) => SCHEDULE[s].kind === kind);
+  const peakSession = kinds("peak")[0];
+
+  it("has 15 sessions per exercise with the peak on days 25/26", () => {
+    expect(SCHEDULE).toHaveLength(DAYS / 2);
+    expect(kinds("peak")).toEqual([12]);
   });
 
-  it("increases every session over the first four blocks", () => {
-    for (const max of [5, 10, 15, 20, 30]) {
-      const tops = sessions.slice(0, 12).map((s) => topSet(s, max));
-      for (let s = 1; s < 12; s++) expect(tops[s]).toBeGreaterThan(tops[s - 1]);
-    }
+  it("peaks at 1.5-2× max", () => {
+    expect(topSet(peakSession, 5)).toBe(10);
+    expect(topSet(peakSession, 10)).toBe(18);
+    expect(topSet(peakSession, 20)).toBe(30);
   });
 
-  it("never decreases while building, even for a very low max", () => {
-    for (const max of [1, 2, 3, 4]) {
-      const tops = sessions.slice(0, 12).map((s) => topSet(s, max));
-      for (let s = 1; s < 12; s++) expect(tops[s]).toBeGreaterThanOrEqual(tops[s - 1]);
-    }
-  });
-
-  it("tapers in the fifth block", () => {
+  it("is the highest top set of the program at the peak", () => {
     for (const max of [1, 5, 10, 15, 30]) {
-      for (const s of [12, 13, 14]) expect(topSet(s, max)).toBeLessThan(topSet(11, max));
+      for (const s of sessions) expect(topSet(s, max)).toBeLessThanOrEqual(topSet(peakSession, max));
+    }
+  });
+
+  it("increases every build session, skipping over deloads", () => {
+    for (const max of [10, 15, 20, 30]) {
+      const tops = [...kinds("build"), peakSession].map((s) => topSet(s, max));
+      for (let i = 1; i < tops.length; i++) expect(tops[i]).toBeGreaterThan(tops[i - 1]);
+    }
+  });
+
+  it("never decreases between build sessions, even for a very low max", () => {
+    for (const max of [1, 2, 3, 4, 5, 7]) {
+      const tops = [...kinds("build"), peakSession].map((s) => topSet(s, max));
+      for (let i = 1; i < tops.length; i++) expect(tops[i]).toBeGreaterThanOrEqual(tops[i - 1]);
+    }
+  });
+
+  it("drops below the previous session on deloads", () => {
+    expect(kinds("deload")).toEqual([3, 6, 9]);
+    for (const max of [5, 10, 15, 20, 30]) {
+      for (const s of kinds("deload")) expect(topSet(s, max)).toBeLessThan(topSet(s - 1, max));
+    }
+  });
+
+  it("tapers after the peak", () => {
+    for (const max of [5, 10, 15, 30]) {
+      for (const s of kinds("taper")) {
+        expect(s).toBeGreaterThan(peakSession);
+        expect(topSet(s, max)).toBeLessThan(topSet(peakSession, max));
+      }
     }
   });
 });
@@ -69,17 +94,26 @@ describe("shape", () => {
     expect(shape(4, "backRamp")).toEqual([1, 2, 3, 4]);
     expect(shape(4, "backCliff")).toEqual([2, 2, 2, 4]);
     expect(shape(4, "frontCliff")).toEqual([4, 2, 2, 2]);
-    expect(shape(4, "pyramid")).toEqual([2, 4, 4, 2]);
+    expect(shape(12, "pyramid")).toEqual([5, 10, 10, 5]);
   });
 
-  it("keeps the top set as the largest and the pattern's shape", () => {
+  it("gives pyramids the same day total as the other patterns", () => {
+    for (let top = 1; top <= 100; top++) {
+      const ramp = sum(shape(top, "frontRamp"));
+      expect(Math.abs(sum(shape(top, "pyramid")) - ramp)).toBeLessThanOrEqual(2);
+    }
+  });
+
+  it("keeps the top set as the largest for ramps and cliffs, and the pattern's shape", () => {
     const nonIncreasing = (xs: number[]) => xs.every((x, i) => i === 0 || x <= xs[i - 1]);
     for (let top = 1; top <= 100; top++) {
       expect(nonIncreasing(shape(top, "frontRamp"))).toBe(true);
       expect(nonIncreasing(shape(top, "frontCliff"))).toBe(true);
       expect(nonIncreasing(shape(top, "backRamp").reverse())).toBe(true);
       expect(nonIncreasing(shape(top, "backCliff").reverse())).toBe(true);
-      for (const pattern of PATTERNS) expect(Math.max(...shape(top, pattern))).toBe(top);
+      for (const pattern of PATTERNS.filter((p) => p !== "pyramid")) {
+        expect(Math.max(...shape(top, pattern))).toBe(top);
+      }
     }
   });
 
@@ -88,8 +122,10 @@ describe("shape", () => {
       expect(new Set(shape(top, "frontCliff").slice(1)).size).toBe(1);
       expect(new Set(shape(top, "backCliff").slice(0, 3)).size).toBe(1);
       const [a, b, c, d] = shape(top, "pyramid");
-      expect([b, c]).toEqual([top, top]);
+      expect(b).toBe(c);
       expect(a).toBe(d);
+      expect(b).toBeGreaterThanOrEqual(a);
+      expect(b).toBeLessThanOrEqual(top);
     }
   });
 
