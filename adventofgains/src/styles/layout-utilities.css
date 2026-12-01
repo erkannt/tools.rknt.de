@@ -1,0 +1,57 @@
+.visually-hidden {
+  clip-path: inset(100%);
+  clip: rect(1px, 1px, 1px, 1px);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
+/* https://every-layout.dev/layouts/stack/
+ * One class per spacing instead of a --stack-space custom property: the margin
+ * is set on the children, so a custom property on a child that is itself a
+ * stack would also change its own spacing within the parent stack. */
+.stack-l,
+.stack-s {
+	display: flex;
+	flex-direction: column;
+	justify-content: flex-start;
+}
+
+.stack-l > *,
+.stack-s > * {
+	margin-block: 0;
+}
+
+.stack-l > * + * {
+	margin-block-start: var(--space-l);
+}
+
+.stack-s > * + * {
+	margin-block-start: var(--space-s);
+}
+
+/* https://every-layout.dev/layouts/sidebar/
+ * row-reverse puts the sidebar (first child) on the right. wrap-reverse puts
+ * the content (last child) above the sidebar once they no longer fit side by
+ * side. With wrap-reverse the cross axis is flipped, so flex-end aligns both
+ * to the top. */
+.with-sidebar {
+	display: flex;
+	flex-direction: row-reverse;
+	flex-wrap: wrap-reverse;
+	align-items: flex-end;
+	gap: var(--sidebar-gap, var(--space-s));
+}
+
+.with-sidebar > :first-child {
+	flex-basis: var(--sidebar-width, 20rem);
+	flex-grow: 1;
+}
+
+.with-sidebar > :last-child {
+	flex-basis: 0;
+	flex-grow: 999;
+	min-inline-size: var(--sidebar-content-min, 50%);
+}

@@ -66,5 +66,5 @@
     </fieldset>
   {/each}
 
-  <button>Start</button>
+  <button>Join this Advent of Gains</button>
 </form>

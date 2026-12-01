@@ -32,12 +32,12 @@
 </script>
 
 <nav>
-  <a href={adventHref(adventId)}>Calendar</a>
+  <a href={adventHref(adventId)}><span aria-hidden="true">←</span> Calendar</a>
 </nav>
 
 {#if mine || isNext}
   <section aria-labelledby="day-heading">
-    <h3 id="day-heading">Day {day}</h3>
+    <h2 id="day-heading">Day {day}</h2>
     <p>{exercise}</p>
     <ol>
       {#each sets as reps, i (i)}
@@ -45,23 +45,25 @@
       {/each}
     </ol>
     {#if !mine}
-      <button type="button" onclick={complete}>Complete</button>
+      <button type="button" onclick={complete}>Mark as completed</button>
     {/if}
   </section>
 
-  <section aria-labelledby="everyone-heading">
-    <h3 id="everyone-heading">Completed</h3>
-    <ol>
-      {#each everyone as completion (completion.id)}
-        <li aria-current={completion.participantId === me.participantId ? "true" : undefined}>
-          <span>{completion.name}</span>
-          <span>{completion.exercise}</span>
-          <span>{completion.sets.join("-")}</span>
-          <time datetime={new Date(completion.at).toISOString()}>
-            {new Date(completion.at).toLocaleString()}
-          </time>
-        </li>
-      {/each}
-    </ol>
-  </section>
+  {#if everyone.length > 0}
+    <section aria-labelledby="everyone-heading">
+      <h2 id="everyone-heading">Completed</h2>
+      <ol>
+        {#each everyone as completion (completion.id)}
+          <li aria-current={completion.participantId === me.participantId ? "true" : undefined}>
+            <span>{completion.name}</span>
+            <span>{completion.exercise}</span>
+            <span>{completion.sets.join("-")}</span>
+            <time datetime={new Date(completion.at).toISOString()}>
+              {new Date(completion.at).toLocaleString()}
+            </time>
+          </li>
+        {/each}
+      </ol>
+    </section>
+  {/if}
 {/if}

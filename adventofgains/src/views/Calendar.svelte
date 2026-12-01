@@ -35,21 +35,16 @@
   }
 </script>
 
-<section aria-labelledby="calendar-heading">
-  <h3 id="calendar-heading">Calendar</h3>
-  <label>
-    <input type="checkbox" bind:checked={preview} />
-    Preview
-  </label>
+<section class="stack-s" aria-label="Calendar">
   <ol>
     {#each days as day (day)}
       {@const status = done.has(day) ? "completed" : day === next ? "next" : "locked"}
       <li data-status={status}>
         {#if status === "locked"}
-          <span aria-disabled="true">{day}</span>
+          <span aria-disabled="true">Day {day}</span>
         {:else}
           <a href={dayHref(adventId, day)} aria-current={status === "next" ? "step" : undefined}>
-            {day}
+            Day {day}
           </a>
         {/if}
         {#if preview}
@@ -60,10 +55,15 @@
       </li>
     {/each}
   </ol>
+  <label>
+    <input class="secondary" type="checkbox" bind:checked={preview} />
+    Preview all days
+  </label>
 </section>
 
-<section aria-labelledby="max-heading">
-  <h3 id="max-heading">Max reps</h3>
+<section aria-labelledby="max-heading" class="stack-s">
+  <h2 id="max-heading">Adjust your max reps</h2>
+  <p class="explainer">Changes to your max reps affect only future days.</p>
   <form onsubmit={adjust}>
     {#each me.exercises as exercise, i (i)}
       <label>
@@ -79,6 +79,17 @@
         />
       </label>
     {/each}
-    <button>Save</button>
+    <button class="secondary">Submit new max</button>
   </form>
 </section>
+
+<style>
+  .explainer {
+    font-size: var(--step--1)
+  }
+
+  ol {
+    list-style: none;
+    padding: 0;
+  }
+</style>
