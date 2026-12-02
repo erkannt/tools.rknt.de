@@ -28,7 +28,7 @@
     <Landing />
   {:else}
     {#key route.id}
-      <Advent id={route.id} day={route.view === "day" ? route.day : null} />
+      <Advent id={route.id} />
     {/key}
   {/if}
 </main>

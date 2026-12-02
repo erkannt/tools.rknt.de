@@ -3,9 +3,8 @@
   import { openAdvent } from "../lib/stores.svelte";
   import Setup from "./Setup.svelte";
   import Calendar from "./Calendar.svelte";
-  import Day from "./Day.svelte";
 
-  let { id, day }: { id: string; day: number | null } = $props();
+  let { id }: { id: string } = $props();
 
   // Remounted per advent id via {#key} in App.
   // svelte-ignore state_referenced_locally
@@ -19,8 +18,6 @@
 {:else if !me}
   <!-- Joined, but their details haven't loaded from IndexedDB or the sync server yet. -->
   <p>Loading…</p>
-{:else if day === null}
-  <Calendar adventId={id} {shared} {me} />
 {:else}
-  <Day adventId={id} {day} {shared} {me} />
+  <Calendar {shared} {me} />
 {/if}

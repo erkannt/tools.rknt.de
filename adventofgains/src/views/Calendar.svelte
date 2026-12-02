@@ -8,14 +8,9 @@
     type Details,
   } from "../lib/events";
   import { DAYS, planDay } from "../lib/program";
-  import { dayHref } from "../lib/route";
   import type { SharedLog } from "../lib/stores.svelte";
 
-  let {
-    adventId,
-    shared,
-    me,
-  }: { adventId: string; shared: SharedLog; me: Details } = $props();
+  let { shared, me }: { shared: SharedLog; me: Details } = $props();
 
   const done = $derived(completedDays(shared.events, me.participantId));
   const next = $derived(nextDay(shared.events, me.participantId));
@@ -37,6 +32,11 @@
   }
 
 
+  function complete(day: number) {
+    const { exercise, sets } = plan(day);
+    shared.append({ type: "DayCompleted", participantId: me.participantId, day, exercise, sets });
+  }
+
   function adjust(event: SubmitEvent & { currentTarget: HTMLFormElement }) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
@@ -52,35 +52,22 @@
   <ol class="days">
     {#each days as day (day)}
       {@const status = done.has(day) ? "completed" : day === next ? "next" : "locked"}
-      <li>
-        {#if status === "locked"}
-          <div class="day" data-status={status} aria-disabled="true">
-            <span class="day-number">Day {day}</span>
-            {#if preview}
-              {@render planned(day)}
-            {/if}
-          </div>
-        {:else}
-          <a
-            class="day"
-            data-status={status}
-            href={dayHref(adventId, day)}
-            aria-current={status === "next" ? "step" : undefined}
-          >
-            <span class="day-number">Day {day}</span>
-            {#if status === "completed"}
-              <ul class="names" aria-label="Completed by">
-                {#each completionsForDay(shared.events, day) as completion (completion.id)}
-                  <li>
-                    <span>{completion.name} <span class="check" aria-hidden="true">✓</span></span>
-                    <span class="detail">{completion.exercise} {completion.sets.join("-")}</span>
-                  </li>
-                {/each}
-              </ul>
-            {:else}
-              {@render planned(day)}
-            {/if}
-          </a>
+      <li class="day" data-status={status} aria-current={status === "next" ? "step" : undefined}>
+        <span class="day-number">Day {day}</span>
+        {#if status === "completed"}
+          <ul class="names" aria-label="Completed by">
+            {#each completionsForDay(shared.events, day) as completion (completion.id)}
+              <li>
+                <span>{completion.name} <span class="check" aria-hidden="true">✓</span></span>
+                <span class="detail">{completion.exercise} {completion.sets.join("-")}</span>
+              </li>
+            {/each}
+          </ul>
+        {:else if status === "next"}
+          {@render planned(day)}
+          <button type="button" class="done" onclick={() => complete(day)}>Done</button>
+        {:else if preview}
+          {@render planned(day)}
         {/if}
       </li>
     {/each}
@@ -154,13 +141,10 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-3xs);
-    block-size: 100%;
     min-block-size: 6rem;
     padding: var(--space-2xs) var(--space-xs);
     border: 1px solid var(--color-border);
     border-radius: 2px;
-    color: inherit;
-    text-decoration: none;
     font-size: var(--step--1);
     line-height: 1.3;
   }
@@ -210,11 +194,8 @@
     color: var(--color-secondary);
   }
 
-  /* Bolder border on hover/focus, drawn inset so the layout doesn't shift. */
-  a.day:hover,
-  a.day:focus-visible {
-    border-color: currentColor;
-    box-shadow: inset 0 0 0 1px currentColor;
-    outline: none;
+  /* Pinned to the bottom of the card. */
+  .done {
+    margin-block-start: auto;
   }
 </style>
