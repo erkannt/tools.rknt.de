@@ -186,10 +186,6 @@
     background: var(--color-primary-light);
   }
 
-  .day[data-status="next"] {
-    background: var(--color-secondary-light);
-  }
-
   .day[data-status="locked"] {
     color: var(--color-secondary);
   }
