@@ -23,7 +23,6 @@
     return { exercise: me.exercises[exercise].name, sets };
   }
 
-  const completers = (day: number) => completionsForDay(shared.events, day).map((c) => c.name);
 
   function adjust(event: SubmitEvent & { currentTarget: HTMLFormElement }) {
     event.preventDefault();
@@ -57,8 +56,11 @@
             <span class="day-number">Day {day}</span>
             {#if status === "completed"}
               <ul class="names" aria-label="Completed by">
-                {#each completers(day) as name, i (i)}
-                  <li>{name}</li>
+                {#each completionsForDay(shared.events, day) as completion (completion.id)}
+                  <li>
+                    <span>{completion.name} <span class="check" aria-hidden="true">✓</span></span>
+                    <span class="detail">{completion.exercise} {completion.sets.join("-")}</span>
+                  </li>
                 {/each}
               </ul>
             {:else}
@@ -144,6 +146,24 @@
     list-style: none;
     padding: 0;
     margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3xs);
+  }
+
+  .names li {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .check {
+    font-weight: 700;
+  }
+
+  .detail {
+    font-size: var(--step--2);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
   }
 
   .day[data-status="completed"] {
