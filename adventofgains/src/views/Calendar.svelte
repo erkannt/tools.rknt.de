@@ -8,9 +8,10 @@
     type Details,
   } from "../lib/events";
   import { DAYS, planDay } from "../lib/program";
+  import { maxHref } from "../lib/route";
   import type { SharedLog } from "../lib/stores.svelte";
 
-  let { shared, me }: { shared: SharedLog; me: Details } = $props();
+  let { adventId, shared, me }: { adventId: string; shared: SharedLog; me: Details } = $props();
 
   const done = $derived(completedDays(shared.events, me.participantId));
   const next = $derived(nextDay(shared.events, me.participantId));
@@ -35,16 +36,6 @@
   function complete(day: number) {
     const { exercise, sets } = plan(day);
     shared.append({ type: "DayCompleted", participantId: me.participantId, day, exercise, sets });
-  }
-
-  function adjust(event: SubmitEvent & { currentTarget: HTMLFormElement }) {
-    event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    for (const exercise of [0, 1] as const) {
-      const max = Math.max(1, Math.round(Number(data.get(`max-${exercise}`))));
-      if (max === me.exercises[exercise].max) continue;
-      shared.append({ type: "MaxAdjusted", participantId: me.participantId, exercise, max });
-    }
   }
 </script>
 
@@ -86,7 +77,6 @@
 
 <section aria-labelledby="participants-heading" class="stack-s">
   <h2 id="participants-heading">Participants</h2>
-  <p>Who is making the gains, their exercises and their max reps:</p>
   <ul class="participants">
     {#each everyone as participant (participant.participantId)}
       <li aria-current={participant.participantId === me.participantId ? "true" : undefined}>
@@ -96,35 +86,10 @@
       </li>
     {/each}
   </ul>
-</section>
-
-<section aria-labelledby="max-heading" class="stack-s">
-  <h2 id="max-heading">Adjust your max reps</h2>
-  <p class="explainer">Changes to your max reps affect only future days.</p>
-  <form onsubmit={adjust}>
-    {#each me.exercises as exercise, i (i)}
-      <label>
-        {exercise.name}
-        <input
-          name="max-{i}"
-          type="number"
-          inputmode="numeric"
-          min="1"
-          step="1"
-          required
-          value={exercise.max}
-        />
-      </label>
-    {/each}
-    <button class="secondary">Submit new max</button>
-  </form>
+          <a href={maxHref(adventId)}>adjust your max reps</a>
 </section>
 
 <style>
-  .explainer {
-    font-size: var(--step--1)
-  }
-
   .participant-name {
     font-weight: 700;
   }
