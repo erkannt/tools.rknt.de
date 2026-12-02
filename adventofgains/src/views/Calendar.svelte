@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { completedDays, nextDay, type Details } from "../lib/events";
+  import { completedDays, completionsForDay, nextDay, type Details } from "../lib/events";
   import { DAYS, planDay } from "../lib/program";
   import { dayHref } from "../lib/route";
   import type { LocalLog, SharedLog } from "../lib/stores.svelte";
@@ -17,13 +17,13 @@
 
   let preview = $state(false);
 
-  /** A completed day shows what was recorded; any other day the live plan. */
-  function summary(day: number): { exercise: string; sets: number[] } {
-    const completion = done.get(day);
-    if (completion) return completion;
-    const plan = planDay(day, me.exercises);
-    return { exercise: me.exercises[plan.exercise].name, sets: plan.sets };
+  /** The live plan for a day not yet completed. */
+  function plan(day: number): { exercise: string; sets: number[] } {
+    const { exercise, sets } = planDay(day, me.exercises);
+    return { exercise: me.exercises[exercise].name, sets };
   }
+
+  const completers = (day: number) => completionsForDay(shared.events, day).map((c) => c.name);
 
   function adjust(event: SubmitEvent & { currentTarget: HTMLFormElement }) {
     event.preventDefault();
@@ -36,30 +36,50 @@
 </script>
 
 <section class="stack-s" aria-label="Calendar">
-  <ol>
+  <ol class="days">
     {#each days as day (day)}
       {@const status = done.has(day) ? "completed" : day === next ? "next" : "locked"}
-      <li data-status={status}>
+      <li>
         {#if status === "locked"}
-          <span aria-disabled="true">Day {day}</span>
+          <div class="day" data-status={status} aria-disabled="true">
+            <span class="day-number">Day {day}</span>
+            {#if preview}
+              {@render planned(day)}
+            {/if}
+          </div>
         {:else}
-          <a href={dayHref(adventId, day)} aria-current={status === "next" ? "step" : undefined}>
-            Day {day}
+          <a
+            class="day"
+            data-status={status}
+            href={dayHref(adventId, day)}
+            aria-current={status === "next" ? "step" : undefined}
+          >
+            <span class="day-number">Day {day}</span>
+            {#if status === "completed"}
+              <ul class="names" aria-label="Completed by">
+                {#each completers(day) as name, i (i)}
+                  <li>{name}</li>
+                {/each}
+              </ul>
+            {:else}
+              {@render planned(day)}
+            {/if}
           </a>
-        {/if}
-        {#if preview}
-          {@const { exercise, sets } = summary(day)}
-          <span>{exercise}</span>
-          <span>{sets.join("-")}</span>
         {/if}
       </li>
     {/each}
   </ol>
   <label>
     <input class="secondary" type="checkbox" bind:checked={preview} />
-    Preview all days
+    Preview all remaining days
   </label>
 </section>
+
+{#snippet planned(day: number)}
+  {@const { exercise, sets } = plan(day)}
+  <span>{exercise}</span>
+  <span class="sets">{sets.join("-")}</span>
+{/snippet}
 
 <section aria-labelledby="max-heading" class="stack-s">
   <h2 id="max-heading">Adjust your max reps</h2>
@@ -88,8 +108,61 @@
     font-size: var(--step--1)
   }
 
-  ol {
+  .days {
     list-style: none;
     padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr));
+    gap: var(--space-2xs);
+  }
+
+  .day {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3xs);
+    block-size: 100%;
+    min-block-size: 6rem;
+    padding: var(--space-2xs) var(--space-xs);
+    border: 1px solid var(--color-border);
+    border-radius: 2px;
+    color: inherit;
+    text-decoration: none;
+    font-size: var(--step--1);
+    line-height: 1.3;
+  }
+
+  .day-number {
+    font-weight: 700;
+    font-size: var(--step-0);
+  }
+
+  .sets {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .names {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .day[data-status="completed"] {
+    background: var(--color-primary-light);
+  }
+
+  .day[data-status="next"] {
+    background: var(--color-secondary-light);
+  }
+
+  .day[data-status="locked"] {
+    color: var(--color-secondary);
+  }
+
+  /* Bolder border on hover/focus, drawn inset so the layout doesn't shift. */
+  a.day:hover,
+  a.day:focus-visible {
+    border-color: currentColor;
+    box-shadow: inset 0 0 0 1px currentColor;
+    outline: none;
   }
 </style>

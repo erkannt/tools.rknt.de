@@ -39,7 +39,7 @@
   }
 
   main {
-    max-inline-size: 40rem;
+    max-inline-size: 60rem;
     margin-inline: auto;
     padding-inline: var(--space-2xs-l);
     padding-block-end: var(--space-2xl);

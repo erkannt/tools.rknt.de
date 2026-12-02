@@ -2,6 +2,8 @@ body {
   font-family: Optima, Candara, "Noto Sans", source-sans-pro, sans-serif;
   font-size: var(--step-0);
   margin: 0;
+  color: var(--color-text);
+  background: var(--color-background);
 }
 
 h1 {
@@ -31,11 +33,11 @@ h4 {
 a {
   text-decoration-skip-ink: auto;
   text-underline-offset: 0.12em;
-  color: black;
+  color: var(--color-text);
 }
 
 a:valid {
-  color: black;
+  color: var(--color-text);
 }
 
 :link:hover {

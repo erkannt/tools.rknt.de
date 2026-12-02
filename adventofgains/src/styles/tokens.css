@@ -1,0 +1,20 @@
+/* Colour tokens. Two base colours; the light and dark variants are derived
+ * from them in oklch, so changing a base colour carries through. */
+:root {
+  --color-primary: #1f7a4d; /* green */
+  --color-secondary: #4a5868; /* blueish grey */
+
+  /* Darker, for hover states. */
+  --color-primary-dark: oklch(from var(--color-primary) calc(l * 0.85) c h);
+  --color-secondary-dark: oklch(from var(--color-secondary) calc(l * 0.85) c h);
+
+  /* Pale, for background fills behind body text. */
+  --color-primary-light: oklch(from var(--color-primary) 0.94 calc(c * 0.5) h);
+  --color-secondary-light: oklch(from var(--color-secondary) 0.94 calc(c * 0.5) h);
+
+  /* Neutrals. */
+  --color-text: black;
+  --color-background: white;
+  --color-border: #d6d6d6;
+  --color-field: #fbfbfb;
+}
