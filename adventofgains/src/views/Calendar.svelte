@@ -2,14 +2,13 @@
   import { completedDays, completionsForDay, nextDay, type Details } from "../lib/events";
   import { DAYS, planDay } from "../lib/program";
   import { dayHref } from "../lib/route";
-  import type { LocalLog, SharedLog } from "../lib/stores.svelte";
+  import type { SharedLog } from "../lib/stores.svelte";
 
   let {
     adventId,
     shared,
-    local,
     me,
-  }: { adventId: string; shared: SharedLog; local: LocalLog; me: Details } = $props();
+  }: { adventId: string; shared: SharedLog; me: Details } = $props();
 
   const done = $derived(completedDays(shared.events, me.participantId));
   const next = $derived(nextDay(shared.events, me.participantId));
@@ -29,7 +28,8 @@
     const data = new FormData(event.currentTarget);
     for (const exercise of [0, 1] as const) {
       const max = Math.max(1, Math.round(Number(data.get(`max-${exercise}`))));
-      if (max !== me.exercises[exercise].max) local.append({ type: "MaxAdjusted", exercise, max });
+      if (max === me.exercises[exercise].max) continue;
+      shared.append({ type: "MaxAdjusted", participantId: me.participantId, exercise, max });
     }
   }
 </script>

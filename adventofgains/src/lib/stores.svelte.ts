@@ -9,18 +9,27 @@
 // browser.
 //
 // Both are cached per advent id so the landing page can create an advent and
-// hand the same instance over to the advent view.
+// hand the same instance over to the advent view. On opening, details from
+// legacy local events are copied into the shared log.
 
 import * as Y from "yjs";
 import { IndexeddbPersistence } from "y-indexeddb";
 import { WebsocketProvider } from "y-websocket";
-import type { LocalEvent, NewLocalEvent, NewSharedEvent, SharedEvent } from "./events";
+import {
+  legacyToShared,
+  type LocalEvent,
+  type NewLocalEvent,
+  type NewSharedEvent,
+  type SharedEvent,
+} from "./events";
 
 const SYNC_URL: string =
   (import.meta.env?.VITE_SYNC_URL as string | undefined) ?? "ws://localhost:1234";
 
 export class SharedLog {
   events: SharedEvent[] = $state.raw([]);
+  /** Resolves once the IndexedDB copy has been loaded into the doc. */
+  readonly loaded: Promise<unknown>;
   #map: Y.Map<SharedEvent>;
 
   constructor(adventId: string) {
@@ -30,13 +39,21 @@ export class SharedLog {
     this.#map.observe(() => {
       this.events = [...this.#map.values()].sort((a, b) => a.at - b.at);
     });
-    if (typeof indexedDB !== "undefined") new IndexeddbPersistence(room, doc);
+    this.loaded =
+      typeof indexedDB !== "undefined"
+        ? new IndexeddbPersistence(room, doc).whenSynced
+        : Promise.resolve();
     if (typeof WebSocket !== "undefined") new WebsocketProvider(SYNC_URL, room, doc);
   }
 
   append(event: NewSharedEvent): void {
     const id = crypto.randomUUID();
     this.#map.set(id, { ...event, id, at: Date.now() } as SharedEvent);
+  }
+
+  /** Adds events that already have an id and timestamp, skipping ids already present. */
+  import(events: SharedEvent[]): void {
+    for (const event of events) if (!this.#map.has(event.id)) this.#map.set(event.id, event);
   }
 }
 
@@ -64,7 +81,12 @@ const shared = new Map<string, SharedLog>();
 const local = new Map<string, LocalLog>();
 
 export function openAdvent(adventId: string): { shared: SharedLog; local: LocalLog } {
-  if (!shared.has(adventId)) shared.set(adventId, new SharedLog(adventId));
-  if (!local.has(adventId)) local.set(adventId, new LocalLog(adventId));
+  if (!shared.has(adventId)) {
+    const s = new SharedLog(adventId);
+    const l = new LocalLog(adventId);
+    shared.set(adventId, s);
+    local.set(adventId, l);
+    s.loaded.then(() => s.import(legacyToShared(l.events)));
+  }
   return { shared: shared.get(adventId)!, local: local.get(adventId)! };
 }

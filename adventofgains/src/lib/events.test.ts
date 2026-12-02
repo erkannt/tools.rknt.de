@@ -4,6 +4,8 @@ import {
   completedDays,
   completionsForDay,
   details,
+  identity,
+  legacyToShared,
   nextDay,
   participants,
   type LocalEvent,
@@ -93,28 +95,89 @@ describe("nextDay", () => {
   });
 });
 
-describe("details", () => {
-  const submitted: LocalEvent = {
-    type: "DetailsSubmitted",
-    at: 1,
-    participantId: "a",
-    exercises: [
-      { name: "pushups", max: 10 },
-      { name: "squats", max: 20 },
-    ],
-  };
+const exercises = [
+  { name: "pushups", max: 10 },
+  { name: "squats", max: 20 },
+] as [{ name: string; max: number }, { name: string; max: number }];
 
-  it("is null before details are submitted", () => {
-    expect(details([])).toBeNull();
+describe("identity", () => {
+  it("is null before joining", () => {
+    expect(identity([])).toBeNull();
   });
 
-  it("applies max adjustments on top of the submitted details", () => {
-    expect(details([submitted, { type: "MaxAdjusted", at: 2, exercise: 1, max: 25 }])).toEqual({
+  it("is the latest selected participant", () => {
+    expect(
+      identity([
+        { type: "ParticipantSelected", at: 2, participantId: "b" },
+        { type: "ParticipantSelected", at: 1, participantId: "a" },
+      ]),
+    ).toBe("b");
+  });
+
+  it("reads legacy local details", () => {
+    expect(identity([{ type: "DetailsSubmitted", at: 1, participantId: "a", exercises }])).toBe(
+      "a",
+    );
+  });
+});
+
+describe("details", () => {
+  const submitted: SharedEvent = {
+    type: "DetailsSubmitted",
+    id: "d",
+    at: 1,
+    participantId: "a",
+    exercises,
+  };
+  const adjusted = (participantId: string, at: number, max: number): SharedEvent => ({
+    type: "MaxAdjusted",
+    id: `m${at}`,
+    at,
+    participantId,
+    exercise: 1,
+    max,
+  });
+
+  it("is null before details are submitted", () => {
+    expect(details([], "a")).toBeNull();
+  });
+
+  it("applies the participant's max adjustments on top of the submitted details", () => {
+    expect(details([adjusted("a", 3, 25), submitted, adjusted("b", 2, 99)], "a")).toEqual({
       participantId: "a",
       exercises: [
         { name: "pushups", max: 10 },
         { name: "squats", max: 25 },
       ],
     });
+  });
+
+  it("ignores other participants' details", () => {
+    expect(details([submitted], "b")).toBeNull();
+  });
+});
+
+describe("legacyToShared", () => {
+  const legacy: LocalEvent[] = [
+    { type: "MaxAdjusted", at: 2, exercise: 1, max: 25 },
+    { type: "DetailsSubmitted", at: 1, participantId: "a", exercises },
+  ];
+
+  it("attributes legacy max adjustments to the participant", () => {
+    const events = legacyToShared(legacy);
+    expect(events.map((e) => e.type)).toEqual(["DetailsSubmitted", "MaxAdjusted"]);
+    expect(details(events, "a")?.exercises[1].max).toBe(25);
+  });
+
+  it("produces the same ids every time, so copying again does not duplicate", () => {
+    expect(legacyToShared(legacy).map((e) => e.id)).toEqual(
+      legacyToShared([...legacy].reverse()).map((e) => e.id),
+    );
+  });
+
+  it("has nothing to copy for devices that joined after details were shared", () => {
+    expect(legacyToShared([{ type: "ParticipantSelected", at: 1, participantId: "a" }])).toEqual(
+      [],
+    );
   });
 });

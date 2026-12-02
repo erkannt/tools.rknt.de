@@ -1,11 +1,13 @@
 <script lang="ts">
-  import { participants } from "../lib/events";
+  import { details, participants } from "../lib/events";
   import type { LocalLog, SharedLog } from "../lib/stores.svelte";
 
   let { shared, local }: { shared: SharedLog; local: LocalLog } = $props();
 
   const existing = $derived(participants(shared.events));
   let who = $state("new");
+  // Someone re-joining on a new device keeps the exercises they already shared.
+  const known = $derived(who !== "new" && details(shared.events, who) !== null);
 
   function submit(event: SubmitEvent & { currentTarget: HTMLFormElement }) {
     event.preventDefault();
@@ -18,14 +20,17 @@
       participantId = crypto.randomUUID();
       shared.append({ type: "ParticipantJoined", participantId, name: text("name") });
     }
-    local.append({
-      type: "DetailsSubmitted",
-      participantId,
-      exercises: [
-        { name: text("exercise-0"), max: reps("max-0") },
-        { name: text("exercise-1"), max: reps("max-1") },
-      ],
-    });
+    if (!known) {
+      shared.append({
+        type: "DetailsSubmitted",
+        participantId,
+        exercises: [
+          { name: text("exercise-0"), max: reps("max-0") },
+          { name: text("exercise-1"), max: reps("max-1") },
+        ],
+      });
+    }
+    local.append({ type: "ParticipantSelected", participantId });
   }
 </script>
 
@@ -52,19 +57,21 @@
     {/if}
   </fieldset>
 
-  {#each [0, 1] as i (i)}
-    <fieldset>
-      <legend>Exercise {i + 1}</legend>
-      <label>
-        Name
-        <input name="exercise-{i}" required autocomplete="off" />
-      </label>
-      <label>
-        Max reps
-        <input name="max-{i}" type="number" inputmode="numeric" min="1" step="1" required />
-      </label>
-    </fieldset>
-  {/each}
+  {#if !known}
+    {#each [0, 1] as i (i)}
+      <fieldset>
+        <legend>Exercise {i + 1}</legend>
+        <label>
+          Name
+          <input name="exercise-{i}" required autocomplete="off" />
+        </label>
+        <label>
+          Max reps
+          <input name="max-{i}" type="number" inputmode="numeric" min="1" step="1" required />
+        </label>
+      </fieldset>
+    {/each}
+  {/if}
 
   <button>Join this Advent of Gains</button>
 </form>
