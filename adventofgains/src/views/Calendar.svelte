@@ -1,5 +1,12 @@
 <script lang="ts">
-  import { completedDays, completionsForDay, nextDay, type Details } from "../lib/events";
+  import {
+    completedDays,
+    completionsForDay,
+    details,
+    nextDay,
+    participants,
+    type Details,
+  } from "../lib/events";
   import { DAYS, planDay } from "../lib/program";
   import { dayHref } from "../lib/route";
   import type { SharedLog } from "../lib/stores.svelte";
@@ -15,6 +22,13 @@
   const days = Array.from({ length: DAYS }, (_, i) => i + 1);
 
   let preview = $state(false);
+
+  const everyone = $derived(
+    participants(shared.events).map((p) => ({
+      ...p,
+      exercises: details(shared.events, p.participantId)?.exercises ?? null,
+    })),
+  );
 
   /** The live plan for a day not yet completed. */
   function plan(day: number): { exercise: string; sets: number[] } {
@@ -83,6 +97,20 @@
   <span class="sets">{sets.join("-")}</span>
 {/snippet}
 
+<section aria-labelledby="participants-heading" class="stack-s">
+  <h2 id="participants-heading">Participants</h2>
+  <p>Who is making the gains, their exercises and their max reps:</p>
+  <ul class="participants">
+    {#each everyone as participant (participant.participantId)}
+      <li aria-current={participant.participantId === me.participantId ? "true" : undefined}>
+        <span class="participant-name">{participant.name}</span>{#if participant.exercises}:
+          {participant.exercises.map((e) => `${e.name} ${e.max}`).join(", ")}
+        {/if}
+      </li>
+    {/each}
+  </ul>
+</section>
+
 <section aria-labelledby="max-heading" class="stack-s">
   <h2 id="max-heading">Adjust your max reps</h2>
   <p class="explainer">Changes to your max reps affect only future days.</p>
@@ -108,6 +136,10 @@
 <style>
   .explainer {
     font-size: var(--step--1)
+  }
+
+  .participant-name {
+    font-weight: 700;
   }
 
   .days {
