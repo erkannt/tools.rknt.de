@@ -22,5 +22,5 @@
 {:else if view === "max"}
   <AdjustMax adventId={id} {shared} {me} />
 {:else}
-  <Calendar adventId={id} {shared} {me} />
+  <Calendar adventId={id} {shared} {local} {me} />
 {/if}

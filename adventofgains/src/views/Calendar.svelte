@@ -1,17 +1,16 @@
 <script lang="ts">
-  import {
-    completedDays,
-    completionsForDay,
-    details,
-    nextDay,
-    participants,
-    type Details,
-  } from "../lib/events";
+  import { completedDays, completionsForDay, nextDay, type Details } from "../lib/events";
   import { DAYS, planDay } from "../lib/program";
-  import { maxHref } from "../lib/route";
-  import type { SharedLog } from "../lib/stores.svelte";
+  import { adventHref, maxHref } from "../lib/route";
+  import type { LocalLog, SharedLog } from "../lib/stores.svelte";
+  import Participants from "./Participants.svelte";
 
-  let { adventId, shared, me }: { adventId: string; shared: SharedLog; me: Details } = $props();
+  let {
+    adventId,
+    shared,
+    local,
+    me,
+  }: { adventId: string; shared: SharedLog; local: LocalLog; me: Details } = $props();
 
   const done = $derived(completedDays(shared.events, me.participantId));
   const next = $derived(nextDay(shared.events, me.participantId));
@@ -19,19 +18,11 @@
 
   let preview = $state(false);
 
-  const everyone = $derived(
-    participants(shared.events).map((p) => ({
-      ...p,
-      exercises: details(shared.events, p.participantId)?.exercises ?? null,
-    })),
-  );
-
   /** The live plan for a day not yet completed. */
   function plan(day: number): { exercise: string; sets: number[] } {
     const { exercise, sets } = planDay(day, me.exercises);
     return { exercise: me.exercises[exercise].name, sets };
   }
-
 
   function complete(day: number) {
     const { exercise, sets } = plan(day);
@@ -75,25 +66,13 @@
   <span class="sets">{sets.join("-")}</span>
 {/snippet}
 
-<section aria-labelledby="participants-heading" class="stack-s">
-  <h2 id="participants-heading">Participants</h2>
-  <ul class="participants">
-    {#each everyone as participant (participant.participantId)}
-      <li aria-current={participant.participantId === me.participantId ? "true" : undefined}>
-        <span class="participant-name">{participant.name}</span>{#if participant.exercises}:
-          {participant.exercises.map((e) => `${e.name} ${e.max}`).join(", ")}
-        {/if}
-      </li>
-    {/each}
-  </ul>
-          <a href={maxHref(adventId)}>adjust your max reps</a>
-</section>
+<Participants {shared} participantId={me.participantId}>
+  <p><a href={maxHref(adventId)}>adjust your max reps</a></p>
+  <!-- Forgetting who this device is shows the join page, at the same address. -->
+  <p><a href={adventHref(adventId)} onclick={() => local.clear()}>Log out from this device</a></p>
+</Participants>
 
 <style>
-  .participant-name {
-    font-weight: 700;
-  }
-
   .days {
     list-style: none;
     padding: 0;

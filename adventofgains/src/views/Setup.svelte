@@ -1,6 +1,7 @@
 <script lang="ts">
   import { details, participants } from "../lib/events";
   import type { LocalLog, SharedLog } from "../lib/stores.svelte";
+  import Participants from "./Participants.svelte";
 
   let { shared, local }: { shared: SharedLog; local: LocalLog } = $props();
 
@@ -33,6 +34,10 @@
     local.append({ type: "ParticipantSelected", participantId });
   }
 </script>
+
+{#if existing.length > 0}
+  <Participants {shared} />
+{/if}
 
 <form onsubmit={submit}>
   <fieldset>

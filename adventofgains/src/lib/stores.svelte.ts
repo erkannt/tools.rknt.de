@@ -75,6 +75,12 @@ export class LocalLog {
     this.events = [...this.events, { ...event, at: Date.now() } as LocalEvent];
     localStorage.setItem(this.#key, JSON.stringify(this.events));
   }
+
+  /** Forgets everything this browser knows about the advent, i.e. logs out. */
+  clear(): void {
+    this.events = [];
+    localStorage.removeItem(this.#key);
+  }
 }
 
 const shared = new Map<string, SharedLog>();
